@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finsight — Finance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e2a;
+    --bg4: #222635;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f2f8;
+    --text2: #8b91a8;
+    --text3: #555e78;
+    --accent: #6c8fff;
+    --accent2: #4e6fe8;
+    --green: #3ecf8e;
+    --green-bg: rgba(62,207,142,0.1);
+    --red: #f66;
+    --red-bg: rgba(255,102,102,0.1);
+    --amber: #f5a623;
+    --amber-bg: rgba(245,166,35,0.1);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.1);
+    --teal: #2dd4bf;
+    --sidebar-w: 220px;
+    --navbar-h: 60px;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --glass: rgba(255,255,255,0.03);
+    --glass-border: rgba(255,255,255,0.08);
+  }
+  [data-theme="light"] {
+    --bg: #f0f2f8;
+    --bg2: #ffffff;
+    --bg3: #f7f8fc;
+    --bg4: #edf0f7;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.12);
+    --text: #1a1e2a;
+    --text2: #556080;
+    --text3: #8b91a8;
+    --accent: #3b5bdb;
+    --accent2: #2d49c4;
+    --green: #099268;
+    --green-bg: rgba(9,146,104,0.08);
+    --red: #e03131;
+    --red-bg: rgba(224,49,49,0.08);
+    --amber: #d97706;
+    --amber-bg: rgba(217,119,6,0.08);
+    --purple: #7c3aed;
+    --purple-bg: rgba(124,58,237,0.08);
+    --teal: #0d9488;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --glass: rgba(255,255,255,0.7);
+    --glass-border: rgba(0,0,0,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 14px; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+  /* NAVBAR */
+  .navbar {
+    height: var(--navbar-h);
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    text-decoration: none; color: var(--text);
+    font-weight: 600; font-size: 15px;
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+  }
+  .search-bar {
+    flex: 1;
+    max-width: 400px;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: text;
+    transition: border-color 0.2s;
+  }
+  .search-bar:hover { border-color: var(--border2); }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: inherit; font-size: 13px; flex: 1;
+  }
+  .search-bar input::placeholder { color: var(--text3); }
+  .navbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .nav-btn {
+    width: 34px; height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text2);
+    font-size: 16px;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--bg4); color: var(--text); }
+  .badge {
+    position: absolute; top: -3px; right: -3px;
+    width: 14px; height: 14px;
+    background: var(--red);
+    border-radius: 50%;
+    font-size: 9px; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff;
+    cursor: pointer; position: relative;
+  }
+  .avatar-dropdown {
+    position: absolute; top: 44px; right: 0;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 8px;
+    min-width: 180px;
+    box-shadow: var(--shadow);
+    display: none;
+    z-index: 200;
+  }
+  .avatar-dropdown.open { display: block; }
+  .dropdown-item {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text2); font-size: 13px;
+    transition: all 0.15s;
+  }
+  .dropdown-item:hover { background: var(--bg4); color: var(--text); }
+  .dropdown-sep { height: 1px; background: var(--border); margin: 6px 0; }
+  .dropdown-user { padding: 8px 10px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .dropdown-user-name { font-weight: 500; color: var(--text); font-size: 13px; }
+  .dropdown-user-email { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: var(--navbar-h); left: 0;
+    height: calc(100vh - var(--navbar-h));
+    overflow-y: auto;
+    padding: 16px 12px;
+    display: flex; flex-direction: column;
+    z-index: 90;
+    transition: width 0.25s ease, transform 0.25s ease;
+  }
+  .sidebar.collapsed { width: 60px; }
+  .sidebar.collapsed .nav-label { display: none; }
+  .sidebar.collapsed .nav-section-title { display: none; }
+  .sidebar.collapsed .nav-link { justify-content: center; }
+  .sidebar.collapsed .nav-badge { display: none; }
+  .nav-section-title {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--text3); text-transform: uppercase;
+    padding: 4px 8px 6px;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text2); font-size: 13px;
+    text-decoration: none;
+    transition: all 0.15s;
+    position: relative;
+    margin-bottom: 1px;
+  }
+  .nav-link:hover { background: var(--bg4); color: var(--text); }
+  .nav-link.active {
+    background: rgba(108,143,255,0.12);
+    color: var(--accent);
+  }
+  .nav-link.active .nav-icon { color: var(--accent); }
+  .nav-icon { font-size: 16px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent2);
+    color: #fff;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    min-width: 18px; text-align: center;
+  }
+  .nav-badge.green { background: var(--green); }
+  .sidebar-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: var(--sidebar-w);
+    margin-top: var(--navbar-h);
+    min-height: calc(100vh - var(--navbar-h));
+    padding: 24px;
+    transition: margin-left 0.25s ease;
+  }
+  .main.expanded { margin-left: 60px; }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .page-title { font-size: 20px; font-weight: 600; }
+  .page-subtitle { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--bg4); color: var(--text); }
+  .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255,102,102,0.2); }
+  .btn-success { background: var(--green-bg); color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-sm { padding: 16px; }
+  .card-title {
+    font-size: 12px; font-weight: 500;
+    color: var(--text2); text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title-action { font-size: 11px; color: var(--accent); cursor: pointer; letter-spacing: 0; text-transform: none; }
+
+  /* GRID LAYOUTS */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 20px; }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: all 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.blue::before { background: linear-gradient(90deg, var(--accent), var(--purple)); }
+  .stat-card.green::before { background: linear-gradient(90deg, var(--green), var(--teal)); }
+  .stat-card.red::before { background: linear-gradient(90deg, var(--red), var(--amber)); }
+  .stat-card.purple::before { background: linear-gradient(90deg, var(--purple), var(--accent)); }
+  .stat-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
+  .stat-value {
+    font-size: 26px; font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    color: var(--text); line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-change {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 500;
+    padding: 3px 7px; border-radius: 20px;
+  }
+  .stat-change.up { background: var(--green-bg); color: var(--green); }
+  .stat-change.down { background: var(--red-bg); color: var(--red); }
+  .stat-icon {
+    position: absolute; right: 16px; top: 16px;
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .stat-icon.blue { background: rgba(108,143,255,0.1); color: var(--accent); }
+  .stat-icon.green { background: var(--green-bg); color: var(--green); }
+  .stat-icon.red { background: var(--red-bg); color: var(--red); }
+  .stat-icon.purple { background: var(--purple-bg); color: var(--purple); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--bg3); border-radius: var(--radius-sm); padding: 4px; width: fit-content; }
+  .tab {
+    padding: 5px 14px; border-radius: 6px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    color: var(--text3); transition: all 0.15s;
+  }
+  .tab.active { background: var(--bg2); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .tab:hover:not(.active) { color: var(--text2); }
+
+  /* TRANSACTIONS */
+  .txn-list { display: flex; flex-direction: column; gap: 1px; }
+  .txn-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .txn-item:hover { background: var(--bg3); }
+  .txn-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .txn-meta { flex: 1; min-width: 0; }
+  .txn-name { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .txn-cat { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .txn-right { text-align: right; flex-shrink: 0; }
+  .txn-amount { font-size: 13px; font-weight: 500; font-family: 'DM Mono', monospace; }
+  .txn-amount.credit { color: var(--green); }
+  .txn-amount.debit { color: var(--text); }
+  .txn-time { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .tag {
+    display: inline-block;
+    padding: 2px 7px; border-radius: 20px;
+    font-size: 10px; font-weight: 500;
+    background: var(--bg4); color: var(--text2);
+  }
+  .tag.food { background: rgba(245,166,35,0.12); color: var(--amber); }
+  .tag.transport { background: rgba(108,143,255,0.12); color: var(--accent); }
+  .tag.entertainment { background: rgba(167,139,250,0.12); color: var(--purple); }
+  .tag.health { background: rgba(62,207,142,0.12); color: var(--green); }
+  .tag.shopping { background: rgba(255,102,102,0.12); color: var(--red); }
+  .tag.housing { background: rgba(45,212,191,0.12); color: var(--teal); }
+
+  /* PROGRESS BARS */
+  .progress-wrap { margin-bottom: 14px; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .progress-label { font-size: 12px; color: var(--text2); }
+  .progress-nums { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .progress-bar { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+  .progress-fill.green { background: linear-gradient(90deg, var(--green), var(--teal)); }
+  .progress-fill.blue { background: linear-gradient(90deg, var(--accent), var(--purple)); }
+  .progress-fill.amber { background: linear-gradient(90deg, var(--amber), #f59e0b); }
+  .progress-fill.red { background: linear-gradient(90deg, var(--red), #ff8080); }
+
+  /* CIRCULAR PROGRESS */
+  .circle-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .circle-label { font-size: 11px; color: var(--text2); text-align: center; }
+  .circle-svg { transform: rotate(-90deg); }
+  .circle-bg { fill: none; stroke: var(--bg4); }
+  .circle-prog { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+  .circle-text { font-family: 'DM Mono', monospace; fill: var(--text); font-weight: 600; }
+  .circle-sub { fill: var(--text3); }
+
+  /* INSIGHT CARDS */
+  .insight-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .insight-card:hover { background: var(--bg4); }
+  .insight-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .insight-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .insight-body { font-size: 11px; color: var(--text2); line-height: 1.5; }
+  .insight-action { font-size: 11px; color: var(--accent); margin-top: 6px; cursor: pointer; }
+
+  /* BILL ITEMS */
+  .bill-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .bill-item:hover { background: var(--bg3); }
+  .bill-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .bill-meta { flex: 1; }
+  .bill-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .bill-date { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .bill-amount { font-size: 12px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); }
+  .bill-status { font-size: 10px; padding: 2px 7px; border-radius: 10px; margin-top: 2px; display: block; text-align: center; }
+  .bill-status.due { background: var(--amber-bg); color: var(--amber); }
+  .bill-status.paid { background: var(--green-bg); color: var(--green); }
+  .bill-status.overdue { background: var(--red-bg); color: var(--red); }
+
+  /* STREAK / BADGES */
+  .streak-card {
+    background: linear-gradient(135deg, rgba(108,143,255,0.08), rgba(167,139,250,0.08));
+    border: 1px solid rgba(108,143,255,0.15);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .streak-number { font-size: 36px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+  .streak-label { font-size: 12px; font-weight: 600; color: var(--text); }
+  .streak-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .badge-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badge-item {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 10px 12px; border-radius: var(--radius);
+    background: var(--bg3); border: 1px solid var(--border);
+    min-width: 80px; cursor: pointer; transition: all 0.2s;
+  }
+  .badge-item:hover { transform: translateY(-2px); border-color: var(--border2); }
+  .badge-item.earned { border-color: rgba(108,143,255,0.25); background: rgba(108,143,255,0.05); }
+  .badge-icon { font-size: 22px; }
+  .badge-name { font-size: 10px; color: var(--text2); text-align: center; font-weight: 500; }
+  .badge-item.locked .badge-icon { filter: grayscale(1) opacity(0.4); }
+
+  /* SECURITY */
+  .security-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .security-row:last-child { border-bottom: none; }
+  .security-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .security-dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .security-dot.amber { background: var(--amber); }
+  .security-label { font-size: 12px; color: var(--text); flex: 1; }
+  .security-status { font-size: 11px; color: var(--text2); }
+
+  /* INVESTMENT */
+  .invest-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .invest-item:hover { background: var(--bg3); }
+  .invest-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; font-family: 'DM Mono', monospace; flex-shrink: 0; }
+  .invest-meta { flex: 1; }
+  .invest-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .invest-ticker { font-size: 10px; color: var(--text3); }
+  .invest-right { text-align: right; }
+  .invest-value { font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); }
+  .invest-change-up { font-size: 11px; color: var(--green); }
+  .invest-change-down { font-size: 11px; color: var(--red); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 24px;
+    width: 440px; max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: none; } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close { cursor: pointer; color: var(--text3); font-size: 18px; padding: 4px; border-radius: 6px; transition: all 0.15s; }
+  .modal-close:hover { background: var(--bg4); color: var(--text); }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+  .form-input {
+    width: 100%; padding: 9px 12px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: inherit; font-size: 13px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-select {
+    width: 100%; padding: 9px 12px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: inherit; font-size: 13px;
+    outline: none; cursor: pointer;
+  }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  /* FORECAST BADGE */
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(90deg, rgba(108,143,255,0.15), rgba(167,139,250,0.15));
+    border: 1px solid rgba(108,143,255,0.2);
+    color: var(--accent);
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* THEME TOGGLE */
+  .theme-toggle {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .toggle-switch {
+    width: 36px; height: 20px;
+    background: var(--bg4); border-radius: 10px;
+    position: relative; transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle-switch.on { background: var(--accent); }
+  .toggle-knob {
+    position: absolute; top: 3px; left: 3px;
+    width: 14px; height: 14px;
+    background: white; border-radius: 50%;
+    transition: left 0.2s;
+  }
+  .toggle-switch.on .toggle-knob { left: 19px; }
+
+  /* HEATMAP */
+  .heatmap { display: flex; flex-direction: column; gap: 4px; }
+  .heatmap-row { display: flex; gap: 4px; align-items: center; }
+  .heatmap-label { font-size: 10px; color: var(--text3); width: 24px; flex-shrink: 0; }
+  .heatmap-cell {
+    width: 16px; height: 16px; border-radius: 3px;
+    background: var(--bg4);
+    transition: transform 0.1s;
+    cursor: default;
+  }
+  .heatmap-cell:hover { transform: scale(1.3); }
+  .heatmap-cell.lvl1 { background: rgba(108,143,255,0.15); }
+  .heatmap-cell.lvl2 { background: rgba(108,143,255,0.3); }
+  .heatmap-cell.lvl3 { background: rgba(108,143,255,0.55); }
+  .heatmap-cell.lvl4 { background: rgba(108,143,255,0.8); }
+  .heatmap-months { display: flex; padding-left: 28px; gap: 4px; margin-bottom: 4px; }
+  .heatmap-month { font-size: 10px; color: var(--text3); width: 16px; text-align: center; }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; }
+  .tooltip-tip {
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg4); border: 1px solid var(--border2);
+    color: var(--text); font-size: 11px; padding: 4px 8px;
+    border-radius: 6px; white-space: nowrap;
+    pointer-events: none; opacity: 0; transition: opacity 0.15s;
+    z-index: 99;
+  }
+  .tooltip-wrap:hover .tooltip-tip { opacity: 1; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    font-size: 11px; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .filter-chip.active { background: rgba(108,143,255,0.12); border-color: rgba(108,143,255,0.25); color: var(--accent); }
+  .filter-chip:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes countUp { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+  .fade-in { animation: fadeUp 0.4s ease both; }
+  .fade-in-2 { animation: fadeUp 0.4s 0.1s ease both; }
+  .fade-in-3 { animation: fadeUp 0.4s 0.2s ease both; }
+  .fade-in-4 { animation: fadeUp 0.4s 0.3s ease both; }
+  .stat-value { animation: countUp 0.5s ease both; }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .section-link { font-size: 12px; color: var(--accent); cursor: pointer; }
+
+  /* SEPARATOR */
+  .sep { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* NET WORTH MINI */
+  .nw-bar { height: 4px; border-radius: 2px; background: var(--bg4); margin-top: 6px; overflow: hidden; }
+  .nw-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--purple)); }
+
+  /* CHALLENGE CARD */
+  .challenge-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    background: var(--bg3);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .challenge-icon { font-size: 22px; }
+  .challenge-title { font-size: 12px; font-weight: 600; color: var(--text); }
+  .challenge-body { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .challenge-action { margin-left: auto; }
+
+  /* CHART CONTAINERS */
+  .chart-container { position: relative; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-2-1 { grid-template-columns: 1fr; }
+    .grid-1-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 0px; }
+    .sidebar { transform: translateX(-220px); width: 220px; }
+    .sidebar.mobile-open { transform: none; }
+    .main { margin-left: 0; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* NOTIFICATION PANEL */
+  .notif-panel {
+    position: absolute; top: 48px; right: 0;
+    width: 300px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: none; z-index: 200;
+    overflow: hidden;
+  }
+  .notif-panel.open { display: block; }
+  .notif-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .notif-title { font-size: 13px; font-weight: 600; }
+  .notif-clear { font-size: 11px; color: var(--accent); cursor: pointer; }
+  .notif-item { padding: 11px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; cursor: pointer; transition: background 0.15s; }
+  .notif-item:hover { background: var(--bg3); }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .notif-msg { font-size: 12px; color: var(--text); line-height: 1.4; }
+  .notif-time { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+  /* EXPORT BTNS */
+  .export-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* DRAG HINT */
+  .drag-hint { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="logo" href="#">
+    <div class="logo-icon">F</div>
+    Finsight
+  </a>
+  <div class="search-bar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search transactions, categories…" id="searchInput" oninput="filterTxns(this.value)">
+    <span style="font-size:10px;color:var(--text3);background:var(--bg4);padding:2px 6px;border-radius:4px;">⌘K</span>
+  </div>
+  <div class="navbar-right">
+    <div class="nav-btn tooltip-wrap" id="notifBtn" onclick="togglePanel('notifPanel','notifBtn')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="badge">3</div>
+      <div class="tooltip-tip">Notifications</div>
+      <!-- Notification Panel -->
+      <div class="notif-panel" id="notifPanel">
+        <div class="notif-header">
+          <span class="notif-title">Notifications</span>
+          <span class="notif-clear">Mark all read</span>
+        </div>
+        <div class="notif-item">
+          <div class="notif-dot" style="background:var(--red)"></div>
+          <div><div class="notif-msg">⚠️ Unusual spending detected on Entertainment (+₹4,200 vs avg)</div><div class="notif-time">2 hours ago</div></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-dot" style="background:var(--amber)"></div>
+          <div><div class="notif-msg">📅 Netflix subscription due in 3 days — ₹649</div><div class="notif-time">5 hours ago</div></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-dot" style="background:var(--accent)"></div>
+          <div><div class="notif-msg">🎯 You're on a 12-day savings streak! Keep it up.</div><div class="notif-time">Yesterday</div></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-dot" style="background:var(--green)"></div>
+          <div><div class="notif-msg">✅ Budget goal "Laptop Fund" is 78% complete</div><div class="notif-time">2 days ago</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btn tooltip-wrap" onclick="openModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <div class="tooltip-tip">Add transaction</div>
+    </div>
+    <div class="nav-btn tooltip-wrap" onclick="toggleTheme()">
+      <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <div class="tooltip-tip">Toggle theme</div>
+    </div>
+    <div style="position:relative">
+      <div class="avatar" onclick="togglePanel('avatarDrop','avatar')">SK</div>
+      <div class="avatar-dropdown" id="avatarDrop">
+        <div class="dropdown-user">
+          <div class="dropdown-user-name">Suresh Kumar</div>
+          <div class="dropdown-user-email">suresh@example.com</div>
+        </div>
+        <div class="dropdown-item" onclick="showSection('settings')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          Settings
+        </div>
+        <div class="dropdown-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log out
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <nav>
+    <div class="nav-section-title">Main</div>
+    <a class="nav-link active" onclick="showSection('dashboard')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a class="nav-link" onclick="showSection('transactions')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span class="nav-label">Transactions</span>
+      <span class="nav-badge">12</span>
+    </a>
+    <a class="nav-link" onclick="showSection('budgets')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span class="nav-label">Budgets</span>
+    </a>
+    <a class="nav-link" onclick="showSection('analytics')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="nav-label">Analytics</span>
+    </a>
+    <div class="nav-section-title" style="margin-top:12px">Finance</div>
+    <a class="nav-link" onclick="showSection('goals')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span class="nav-label">Goals & Savings</span>
+    </a>
+    <a class="nav-link" onclick="showSection('investments')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span class="nav-label">Investments</span>
+      <span class="nav-badge green">+</span>
+    </a>
+    <a class="nav-link" onclick="showSection('bills')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span class="nav-label">Bills & Subs</span>
+      <span class="nav-badge" style="background:var(--amber)">2</span>
+    </a>
+    <a class="nav-link" onclick="showSection('reports')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span class="nav-label">Reports</span>
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="nav-link" onclick="showSection('settings')">
+      <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <span class="nav-label">Settings</span>
+    </a>
+    <div style="padding:8px 10px;display:flex;align-items:center;gap:8px;">
+      <div style="width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex-shrink:0"></div>
+      <span class="nav-label" style="font-size:11px;color:var(--text3);">Encrypted & Secure</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="main">
+
+  <!-- DASHBOARD SECTION -->
+  <div id="sec-dashboard">
+    <div class="page-header fade-in">
+      <div>
+        <div class="page-title">Good morning, Suresh 👋</div>
+        <div class="page-subtitle">Thursday, 6 May 2026 · Here's your financial overview</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" onclick="document.getElementById('exportModal').classList.add('open')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export
+        </button>
+        <button class="btn btn-primary" onclick="openModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Transaction
+        </button>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="grid-4 fade-in-2">
+      <div class="stat-card blue">
+        <div class="stat-icon blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <div class="stat-label">Total Balance</div>
+        <div class="stat-value" id="balVal">₹2,84,530</div>
+        <span class="stat-change up">↑ 8.2% this month</span>
+        <div class="nw-bar" style="margin-top:10px"><div class="nw-fill" style="width:72%"></div></div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon green">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="stat-label">Monthly Income</div>
+        <div class="stat-value">₹95,000</div>
+        <span class="stat-change up">↑ 5% vs last month</span>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon red">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+        </div>
+        <div class="stat-label">Monthly Expenses</div>
+        <div class="stat-value">₹61,240</div>
+        <span class="stat-change down">↑ 12% vs last month</span>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon purple">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="stat-label">Savings This Month</div>
+        <div class="stat-value">₹33,760</div>
+        <span class="stat-change down">↓ 3.1% vs last month</span>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 1 -->
+    <div class="grid-2-1 fade-in-3">
+      <div class="card">
+        <div class="card-title">
+          Income vs Expenses
+          <div class="tabs" style="margin:0">
+            <div class="tab active" onclick="switchChartTab(this,'6M')">6M</div>
+            <div class="tab" onclick="switchChartTab(this,'1Y')">1Y</div>
+            <div class="tab" onclick="switchChartTab(this,'YTD')">YTD</div>
+          </div>
+        </div>
+        <div class="chart-container" style="height:220px">
+          <canvas id="lineChart" role="img" aria-label="Line chart showing income vs expenses over 6 months">Monthly income and expenses trend data</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Spending by Category</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="chart-container" style="height:140px;width:140px">
+            <canvas id="pieChart" role="img" aria-label="Pie chart of spending categories">Spending breakdown by category</canvas>
+          </div>
+          <div style="width:100%;display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px"><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#6c8fff;display:inline-block"></span><span style="color:var(--text2)">Housing</span></span><span style="font-family:'DM Mono',monospace;color:var(--text)">₹18,000 <span style="color:var(--text3)">29%</span></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px"><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#3ecf8e;display:inline-block"></span><span style="color:var(--text2)">Food</span></span><span style="font-family:'DM Mono',monospace;color:var(--text)">₹12,400 <span style="color:var(--text3)">20%</span></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px"><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#a78bfa;display:inline-block"></span><span style="color:var(--text2)">Entertainment</span></span><span style="font-family:'DM Mono',monospace;color:var(--text)">₹9,200 <span style="color:var(--text3)">15%</span></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px"><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#f5a623;display:inline-block"></span><span style="color:var(--text2)">Transport</span></span><span style="font-family:'DM Mono',monospace;color:var(--text)">₹8,640 <span style="color:var(--text3)">14%</span></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px"><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#2dd4bf;display:inline-block"></span><span style="color:var(--text2)">Health</span></span><span style="font-family:'DM Mono',monospace;color:var(--text)">₹7,000 <span style="color:var(--text3)">11%</span></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px"><span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#f66;display:inline-block"></span><span style="color:var(--text2)">Other</span></span><span style="font-family:'DM Mono',monospace;color:var(--text)">₹6,000 <span style="color:var(--text3)">10%</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 2 -->
+    <div class="grid-2 fade-in-4">
+      <div class="card">
+        <div class="card-title">
+          Monthly Comparison
+          <span class="ai-badge">✦ AI Forecast</span>
+        </div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="barChart" role="img" aria-label="Bar chart showing monthly income vs expense comparison">Monthly comparison bar chart</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Daily Spending Heatmap</div>
+        <div id="heatmapWrap"></div>
+      </div>
+    </div>
+
+    <!-- AI INSIGHTS + RECENT TXN -->
+    <div class="grid-2 fade-in">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">🤖 Smart Insights</div>
+          <span class="ai-badge">AI-powered</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="insight-card">
+            <div class="insight-icon">🍔</div>
+            <div>
+              <div class="insight-title">Food spending up this week</div>
+              <div class="insight-body">You spent 20% more on food compared to last week. Your average weekly food spend is ₹2,900.</div>
+              <div class="insight-action">→ View food transactions</div>
+            </div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-icon">📉</div>
+            <div>
+              <div class="insight-title">Savings dropped slightly</div>
+              <div class="insight-body">Your savings this month are 10% lower than April. Consider cutting discretionary spend.</div>
+              <div class="insight-action">→ Adjust budget</div>
+            </div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-icon">🎮</div>
+            <div>
+              <div class="insight-title">Suggestion: Reduce entertainment</div>
+              <div class="insight-body">Entertainment accounts for 15% of your budget. Reducing by ₹2,000 could boost your savings by 6%.</div>
+              <div class="insight-action">→ Set entertainment limit</div>
+            </div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-icon">🌟</div>
+            <div>
+              <div class="insight-title">Great job on transport!</div>
+              <div class="insight-body">Your transport spend is 8% lower than last month. You saved ₹750 by using public transit.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Recent Transactions</div>
+          <span class="section-link" onclick="showSection('transactions')">View all →</span>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-chip active" onclick="filterCategory(this,'all')">All</div>
+          <div class="filter-chip" onclick="filterCategory(this,'food')">Food</div>
+          <div class="filter-chip" onclick="filterCategory(this,'transport')">Transport</div>
+          <div class="filter-chip" onclick="filterCategory(this,'entertainment')">Entertainment</div>
+        </div>
+        <div class="txn-list" id="txnList"></div>
+      </div>
+    </div>
+
+    <!-- GAMIFICATION + BILLS -->
+    <div class="grid-2 fade-in">
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px">🏆 Achievements</div>
+        <div class="streak-card" style="margin-bottom:14px">
+          <div>
+            <div class="streak-number">12</div>
+          </div>
+          <div>
+            <div class="streak-label">Day Saving Streak 🔥</div>
+            <div class="streak-sub">You've been under budget for 12 days straight. Keep it going!</div>
+          </div>
+        </div>
+        <div class="badge-grid">
+          <div class="badge-item earned">
+            <div class="badge-icon">🏅</div>
+            <div class="badge-name">Budget Master</div>
+          </div>
+          <div class="badge-item earned">
+            <div class="badge-icon">🌱</div>
+            <div class="badge-name">No-spend Day</div>
+          </div>
+          <div class="badge-item earned">
+            <div class="badge-icon">⚡</div>
+            <div class="badge-name">Quick Saver</div>
+          </div>
+          <div class="badge-item locked">
+            <div class="badge-icon">👑</div>
+            <div class="badge-name">Finance King</div>
+          </div>
+          <div class="badge-item locked">
+            <div class="badge-icon">🎯</div>
+            <div class="badge-name">Goal Crusher</div>
+          </div>
+          <div class="badge-item locked">
+            <div class="badge-icon">🚀</div>
+            <div class="badge-name">Investor Pro</div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="challenge-card">
+          <div class="challenge-icon">🎯</div>
+          <div>
+            <div class="challenge-title">May Challenge: Save ₹10,000</div>
+            <div class="challenge-body">₹6,200 saved so far · 62% complete · 25 days left</div>
+            <div style="margin-top:8px"><div class="progress-bar" style="height:5px"><div class="progress-fill blue" style="width:62%"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">📅 Bills & Subscriptions</div>
+          <span class="section-link" onclick="showSection('bills')">Manage →</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px" id="billList">
+          <div class="bill-item">
+            <div class="bill-icon" style="background:rgba(229,57,53,0.1);">📺</div>
+            <div class="bill-meta">
+              <div class="bill-name">Netflix</div>
+              <div class="bill-date">Due in 3 days · May 9</div>
+            </div>
+            <div style="text-align:right">
+              <div class="bill-amount">₹649</div>
+              <div class="bill-status due">Due Soon</div>
+            </div>
+          </div>
+          <div class="bill-item">
+            <div class="bill-icon" style="background:rgba(30,215,96,0.1);">🎵</div>
+            <div class="bill-meta">
+              <div class="bill-name">Spotify</div>
+              <div class="bill-date">Auto-pay · May 12</div>
+            </div>
+            <div style="text-align:right">
+              <div class="bill-amount">₹119</div>
+              <div class="bill-status paid">Auto-pay</div>
+            </div>
+          </div>
+          <div class="bill-item">
+            <div class="bill-icon" style="background:rgba(108,143,255,0.1);">☁️</div>
+            <div class="bill-meta">
+              <div class="bill-name">iCloud Storage</div>
+              <div class="bill-date">Due May 8</div>
+            </div>
+            <div style="text-align:right">
+              <div class="bill-amount">₹75</div>
+              <div class="bill-status due">Due Soon</div>
+            </div>
+          </div>
+          <div class="bill-item">
+            <div class="bill-icon" style="background:rgba(167,139,250,0.1);">🏠</div>
+            <div class="bill-meta">
+              <div class="bill-name">Rent</div>
+              <div class="bill-date">Paid Apr 30</div>
+            </div>
+            <div style="text-align:right">
+              <div class="bill-amount">₹18,000</div>
+              <div class="bill-status paid">Paid</div>
+            </div>
+          </div>
+          <div class="bill-item">
+            <div class="bill-icon" style="background:rgba(255,102,102,0.1);">⚡</div>
+            <div class="bill-meta">
+              <div class="bill-name">Electricity Bill</div>
+              <div class="bill-date">Overdue · Apr 28</div>
+            </div>
+            <div style="text-align:right">
+              <div class="bill-amount">₹2,340</div>
+              <div class="bill-status overdue">Overdue</div>
+            </div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:12px 14px">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:6px">Monthly subscription total</div>
+          <div style="font-size:20px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text)">₹1,843 <span style="font-size:11px;color:var(--text3);font-family:'DM Sans',sans-serif">/ month</span></div>
+          <div style="font-size:11px;color:var(--amber);margin-top:4px">💡 Cancel unused subscriptions to save ₹240/mo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS SECTION -->
+  <div id="sec-transactions" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Transactions</div><div class="page-subtitle">All your financial activity in one place</div></div>
+      <div class="header-actions">
+        <button class="btn btn-ghost">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/></svg>
+          Filter
+        </button>
+        <button class="btn btn-primary" onclick="openModal()">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <div class="filter-chip active" onclick="filterCategory(this,'all')">All</div>
+        <div class="filter-chip" onclick="filterCategory(this,'food')">Food</div>
+        <div class="filter-chip" onclick="filterCategory(this,'transport')">Transport</div>
+        <div class="filter-chip" onclick="filterCategory(this,'entertainment')">Entertainment</div>
+        <div class="filter-chip" onclick="filterCategory(this,'health')">Health</div>
+        <div class="filter-chip" onclick="filterCategory(this,'shopping')">Shopping</div>
+        <div class="filter-chip" onclick="filterCategory(this,'housing')">Housing</div>
+      </div>
+      <div class="txn-list" id="fullTxnList"></div>
+    </div>
+  </div>
+
+  <!-- BUDGETS SECTION -->
+  <div id="sec-budgets" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Budget Tracker</div><div class="page-subtitle">Monitor and manage your spending limits</div></div>
+      <div class="header-actions">
+        <div class="tabs"><div class="tab active">Monthly</div><div class="tab">Weekly</div></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Category Budgets</div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-label">🏠 Housing</span><span class="progress-nums">₹18,000 / ₹20,000</span></div>
+          <div class="progress-bar"><div class="progress-fill green" style="width:90%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-label">🍔 Food & Dining</span><span class="progress-nums">₹12,400 / ₹12,000</span></div>
+          <div class="progress-bar"><div class="progress-fill red" style="width:100%"></div></div>
+          <div style="font-size:10px;color:var(--red);margin-top:3px">⚠ Over budget by ₹400</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-label">🎮 Entertainment</span><span class="progress-nums">₹9,200 / ₹8,000</span></div>
+          <div class="progress-bar"><div class="progress-fill red" style="width:100%"></div></div>
+          <div style="font-size:10px;color:var(--red);margin-top:3px">⚠ Over budget by ₹1,200</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-label">🚗 Transport</span><span class="progress-nums">₹8,640 / ₹10,000</span></div>
+          <div class="progress-bar"><div class="progress-fill amber" style="width:86%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-label">💊 Health</span><span class="progress-nums">₹7,000 / ₹10,000</span></div>
+          <div class="progress-bar"><div class="progress-fill green" style="width:70%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header"><span class="progress-label">🛍 Shopping</span><span class="progress-nums">₹6,000 / ₹8,000</span></div>
+          <div class="progress-bar"><div class="progress-fill blue" style="width:75%"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Monthly Budget Overview</div>
+        <div class="chart-container" style="height:260px">
+          <canvas id="budgetChart" role="img" aria-label="Budget usage bar chart by category">Budget vs actual spending by category</canvas>
+        </div>
+        <div style="margin-top:16px;background:var(--amber-bg);border:1px solid rgba(245,166,35,0.2);border-radius:var(--radius-sm);padding:12px 14px">
+          <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:4px">⚡ Budget Alert</div>
+          <div style="font-size:11px;color:var(--text2)">2 categories exceeded their limits. Consider adjusting your spending plan or increasing these budgets for next month.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS SECTION -->
+  <div id="sec-analytics" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Analytics</div><div class="page-subtitle">Deep dive into your financial patterns</div></div>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card blue"><div class="stat-label">Net Worth</div><div class="stat-value">₹5,12,800</div><span class="stat-change up">↑ 14.2% YTD</span></div>
+      <div class="stat-card green"><div class="stat-label">Avg Daily Spend</div><div class="stat-value">₹1,980</div><span class="stat-change down">↑ 6% this week</span></div>
+      <div class="stat-card purple"><div class="stat-label">Savings Rate</div><div class="stat-value">35.5%</div><span class="stat-change up">↑ 2.1%</span></div>
+      <div class="stat-card red"><div class="stat-label">Top Category</div><div class="stat-value" style="font-size:18px">Housing</div><span class="stat-change" style="background:var(--amber-bg);color:var(--amber)">29% of spend</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          Expense Forecast
+          <span class="ai-badge">✦ AI Predicted</span>
+        </div>
+        <div class="chart-container" style="height:240px">
+          <canvas id="forecastChart" role="img" aria-label="Forecast chart showing predicted future expenses">Expense forecast for next 3 months</canvas>
+        </div>
+        <div style="margin-top:12px;font-size:11px;color:var(--text2)">Based on your spending patterns, June expenses are predicted to be <span style="color:var(--amber);font-weight:600">₹64,800</span> — 5.8% higher than this month.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Net Worth Trend</div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="nwChart" role="img" aria-label="Net worth growth chart over 12 months">Net worth trend over time</canvas>
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Total Assets</div>
+            <div style="font-size:16px;font-weight:600;font-family:'DM Mono',monospace;color:var(--green)">₹8,42,000</div>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:10px 12px">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Total Liabilities</div>
+            <div style="font-size:16px;font-weight:600;font-family:'DM Mono',monospace;color:var(--red)">₹3,29,200</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOALS SECTION -->
+  <div id="sec-goals" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Goals & Savings</div><div class="page-subtitle">Track your financial milestones</div></div>
+      <div class="header-actions"><button class="btn btn-primary">+ New Goal</button></div>
+    </div>
+    <div class="grid-3" id="goalsGrid"></div>
+  </div>
+
+  <!-- INVESTMENTS SECTION -->
+  <div id="sec-investments" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Investments</div><div class="page-subtitle">Portfolio overview</div></div>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card blue"><div class="stat-label">Portfolio Value</div><div class="stat-value">₹2,48,600</div><span class="stat-change up">↑ 18.3% YTD</span></div>
+      <div class="stat-card green"><div class="stat-label">Total Gain/Loss</div><div class="stat-value" style="color:var(--green)">+₹38,200</div><span class="stat-change up">↑ Today +₹1,240</span></div>
+      <div class="stat-card purple"><div class="stat-label">Invested</div><div class="stat-value">₹2,10,400</div></div>
+      <div class="stat-card red"><div class="stat-label">Risk Level</div><div class="stat-value" style="font-size:18px;color:var(--amber)">Moderate</div></div>
+    </div>
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-title">Holdings</div>
+        <div id="holdingsList"></div>
+        <div class="sep"></div>
+        <div class="card-title">Crypto</div>
+        <div id="cryptoList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Allocation</div>
+        <div class="chart-container" style="height:180px;width:180px;margin:0 auto">
+          <canvas id="allocChart" role="img" aria-label="Portfolio allocation pie chart">Portfolio allocation by asset class</canvas>
+        </div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--text2)">Equities</span><span style="font-family:'DM Mono',monospace">60%</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--text2)">Mutual Funds</span><span style="font-family:'DM Mono',monospace">25%</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--text2)">Crypto</span><span style="font-family:'DM Mono',monospace">10%</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--text2)">Bonds</span><span style="font-family:'DM Mono',monospace">5%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BILLS SECTION -->
+  <div id="sec-bills" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Bills & Subscriptions</div><div class="page-subtitle">Never miss a payment</div></div>
+      <div class="header-actions"><button class="btn btn-primary">+ Add Bill</button></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Upcoming Bills</div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div class="bill-item"><div class="bill-icon" style="background:rgba(255,102,102,0.1);">⚡</div><div class="bill-meta"><div class="bill-name">Electricity</div><div class="bill-date">Overdue · Apr 28</div></div><div><div class="bill-amount">₹2,340</div><div class="bill-status overdue">Overdue</div></div></div>
+          <div class="bill-item"><div class="bill-icon" style="background:rgba(245,166,35,0.1);">☁️</div><div class="bill-meta"><div class="bill-name">iCloud Storage</div><div class="bill-date">Due May 8</div></div><div><div class="bill-amount">₹75</div><div class="bill-status due">Due in 2 days</div></div></div>
+          <div class="bill-item"><div class="bill-icon" style="background:rgba(229,57,53,0.1);">📺</div><div class="bill-meta"><div class="bill-name">Netflix</div><div class="bill-date">Due May 9</div></div><div><div class="bill-amount">₹649</div><div class="bill-status due">Due in 3 days</div></div></div>
+          <div class="bill-item"><div class="bill-icon" style="background:rgba(30,215,96,0.1);">🎵</div><div class="bill-meta"><div class="bill-name">Spotify</div><div class="bill-date">May 12</div></div><div><div class="bill-amount">₹119</div><div class="bill-status paid">Auto-pay</div></div></div>
+          <div class="bill-item"><div class="bill-icon" style="background:rgba(108,143,255,0.1);">📱</div><div class="bill-meta"><div class="bill-name">Mobile Plan</div><div class="bill-date">May 15</div></div><div><div class="bill-amount">₹699</div><div class="bill-status due">Upcoming</div></div></div>
+          <div class="bill-item"><div class="bill-icon" style="background:rgba(167,139,250,0.1);">🏠</div><div class="bill-meta"><div class="bill-name">Rent</div><div class="bill-date">May 30</div></div><div><div class="bill-amount">₹18,000</div><div class="bill-status due">Upcoming</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Subscription Analysis</div>
+        <div style="background:var(--red-bg);border:1px solid rgba(255,102,102,0.15);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px">
+          <div style="font-size:12px;font-weight:600;color:var(--red);margin-bottom:3px">⚠ Overdue Payment</div>
+          <div style="font-size:11px;color:var(--text2)">Electricity bill of ₹2,340 is 8 days overdue. Pay now to avoid late fees.</div>
+          <button class="btn btn-danger" style="margin-top:8px;font-size:11px;padding:5px 12px">Pay Now</button>
+        </div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="subChart" role="img" aria-label="Subscription spending donut chart">Monthly subscription breakdown</canvas>
+        </div>
+        <div style="margin-top:12px;font-size:11px;color:var(--text2)">Total monthly subscriptions: <span style="color:var(--text);font-weight:600;font-family:'DM Mono',monospace">₹1,843</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS SECTION -->
+  <div id="sec-reports" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Reports & Export</div><div class="page-subtitle">Download your financial summaries</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Download Reports</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:12px">
+            <div style="width:36px;height:36px;background:var(--red-bg);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px">📄</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Monthly Summary — April 2026</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Income, expenses, savings overview</div></div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">PDF</button>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">Excel</button>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:12px">
+            <div style="width:36px;height:36px;background:var(--green-bg);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px">📊</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Quarterly Report — Q1 2026</div><div style="font-size:11px;color:var(--text3);margin-top:2px">3-month trend analysis</div></div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">PDF</button>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">Excel</button>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:12px">
+            <div style="width:36px;height:36px;background:var(--amber-bg);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px">🧾</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Tax-ready Report FY2025-26</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Income, deductions, investments</div></div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">PDF</button>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">Excel</button>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:12px">
+            <div style="width:36px;height:36px;background:var(--purple-bg);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px">💼</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">Investment Portfolio Report</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Holdings, P&L, allocation</div></div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">PDF</button>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px">Excel</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Security & Data</div>
+        <div>
+          <div class="security-row"><div class="security-dot green"></div><span class="security-label">Data Encryption (AES-256)</span><span class="security-status">Active</span></div>
+          <div class="security-row"><div class="security-dot green"></div><span class="security-label">2-Factor Authentication</span><span class="security-status">Enabled</span></div>
+          <div class="security-row"><div class="security-dot green"></div><span class="security-label">Current Session</span><span class="security-status">Chrome · Pune, IN</span></div>
+          <div class="security-row"><div class="security-dot amber"></div><span class="security-label">Last Login</span><span class="security-status">May 6, 9:14 AM</span></div>
+          <div class="security-row"><div class="security-dot green"></div><span class="security-label">Auto-lock (10 min)</span><span class="security-status">Enabled</span></div>
+          <div class="security-row"><div class="security-dot amber"></div><span class="security-label">Biometric Auth</span><span class="security-status">Not set up →</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS SECTION -->
+  <div id="sec-settings" style="display:none">
+    <div class="page-header">
+      <div><div class="page-title">Settings</div><div class="page-subtitle">Customize your Finsight experience</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Preferences</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;font-weight:500">Theme</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Switch between dark and light mode</div></div>
+            <div onclick="toggleTheme()" style="cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)" id="themeSettingLabel">
+              <div class="toggle-switch on" id="themeToggleSwitch"><div class="toggle-knob"></div></div>
+              <span id="themeSettingText">Dark Mode</span>
+            </div>
+          </div>
+          <div class="sep" style="margin:0"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;font-weight:500">Currency</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Select your preferred currency</div></div>
+            <select class="form-select" style="width:120px">
+              <option selected>₹ INR</option>
+              <option>$ USD</option>
+              <option>€ EUR</option>
+              <option>£ GBP</option>
+            </select>
+          </div>
+          <div class="sep" style="margin:0"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;font-weight:500">Bill Reminders</div><div style="font-size:11px;color:var(--text3)">3 days before due date</div></div>
+            <div class="toggle-switch on" style="cursor:pointer"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="sep" style="margin:0"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;font-weight:500">Budget Alerts</div><div style="font-size:11px;color:var(--text3)">When spending exceeds 80%</div></div>
+            <div class="toggle-switch on" style="cursor:pointer"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="sep" style="margin:0"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;font-weight:500">Smart Insights</div><div style="font-size:11px;color:var(--text3)">AI-powered spending analysis</div></div>
+            <div class="toggle-switch on" style="cursor:pointer"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Account</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+          <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff">SK</div>
+          <div>
+            <div style="font-size:15px;font-weight:600">Suresh Kumar</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">suresh@example.com</div>
+            <div style="margin-top:6px;display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px">✓ Verified</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-ghost" style="justify-content:flex-start">Edit Profile</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start">Change Password</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start">Set up Biometric Auth</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start">Export All Data</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start;color:var(--red);border-color:rgba(255,102,102,0.2)">Delete Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal-overlay" id="txnModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Transaction</div>
+      <div class="modal-close" onclick="closeModal()">✕</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select">
+          <option>Expense</option>
+          <option>Income</option>
+          <option>Transfer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount (₹)</label>
+        <input class="form-input" type="number" placeholder="0.00">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" type="text" placeholder="e.g. Lunch at Café Coffee Day">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select">
+          <option>Food & Dining</option>
+          <option>Transport</option>
+          <option>Entertainment</option>
+          <option>Health</option>
+          <option>Shopping</option>
+          <option>Housing</option>
+          <option>Income</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" value="2026-05-06">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags</label>
+      <input class="form-input" type="text" placeholder="e.g. groceries, lunch, work">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addTxnFromModal()">Add Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Export Report</div>
+      <div class="modal-close" onclick="document.getElementById('exportModal').classList.remove('open')">✕</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Report Type</label>
+      <select class="form-select">
+        <option>Monthly Summary</option>
+        <option>Transaction History</option>
+        <option>Tax Report</option>
+        <option>Investment Report</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">From</label>
+        <input class="form-input" type="date" value="2026-04-01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">To</label>
+        <input class="form-input" type="date" value="2026-05-06">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Format</label>
+      <select class="form-select"><option>PDF</option><option>Excel (.xlsx)</option><option>CSV</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('exportModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary">Download Report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const txnData = [
+  { name: 'Zomato', cat: 'food', icon: '🍕', color: '#f5a62320', amount: -850, time: 'Today, 1:20 PM', tag: 'food' },
+  { name: 'Salary Credit', cat: 'income', icon: '💰', color: '#3ecf8e20', amount: 95000, time: 'Today, 9:00 AM', tag: 'income' },
+  { name: 'Uber', cat: 'transport', icon: '🚗', color: '#6c8fff20', amount: -320, time: 'Yesterday, 8:45 PM', tag: 'transport' },
+  { name: 'Netflix', cat: 'entertainment', icon: '📺', color: '#e5393520', amount: -649, time: 'Yesterday, 12:00 PM', tag: 'entertainment' },
+  { name: 'Big Basket', cat: 'food', icon: '🛒', color: '#f5a62320', amount: -2340, time: 'May 4, 6:30 PM', tag: 'food' },
+  { name: 'Apollo Pharmacy', cat: 'health', icon: '💊', color: '#3ecf8e20', amount: -780, time: 'May 4, 2:15 PM', tag: 'health' },
+  { name: 'Amazon', cat: 'shopping', icon: '📦', color: '#f6620020', amount: -3200, time: 'May 3, 4:00 PM', tag: 'shopping' },
+  { name: 'PVR Cinemas', cat: 'entertainment', icon: '🎬', color: '#a78bfa20', amount: -940, time: 'May 2, 7:30 PM', tag: 'entertainment' },
+  { name: 'BSES Electricity', cat: 'housing', icon: '⚡', color: '#f6620020', amount: -2340, time: 'May 1', tag: 'housing' },
+  { name: 'Freelance Income', cat: 'income', icon: '💻', color: '#3ecf8e20', amount: 12500, time: 'Apr 30', tag: 'income' },
+  { name: 'Swiggy', cat: 'food', icon: '🍱', color: '#f5a62320', amount: -450, time: 'Apr 29', tag: 'food' },
+  { name: 'Metro Card', cat: 'transport', icon: '🚇', color: '#6c8fff20', amount: -500, time: 'Apr 28', tag: 'transport' },
+];
+
+let currentFilter = 'all';
+
+function renderTxns(containerId, data) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const filtered = currentFilter === 'all' ? data : data.filter(t => t.tag === currentFilter);
+  el.innerHTML = filtered.map(t => `
+    <div class="txn-item">
+      <div class="txn-icon" style="background:${t.color}">${t.icon}</div>
+      <div class="txn-meta">
+        <div class="txn-name">${t.name}</div>
+        <div class="txn-cat"><span class="tag ${t.tag}">${t.tag}</span></div>
+      </div>
+      <div class="txn-right">
+        <div class="txn-amount ${t.amount > 0 ? 'credit' : 'debit'}">${t.amount > 0 ? '+' : ''}₹${Math.abs(t.amount).toLocaleString()}</div>
+        <div class="txn-time">${t.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCategory(el, cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderTxns('txnList', txnData);
+  renderTxns('fullTxnList', txnData);
+}
+
+function filterTxns(q) {
+  const filtered = txnData.filter(t => t.name.toLowerCase().includes(q.toLowerCase()) || t.tag.includes(q.toLowerCase()));
+  const el = document.getElementById('txnList');
+  if (el) {
+    el.innerHTML = filtered.map(t => `<div class="txn-item"><div class="txn-icon" style="background:${t.color}">${t.icon}</div><div class="txn-meta"><div class="txn-name">${t.name}</div><div class="txn-cat"><span class="tag ${t.tag}">${t.tag}</span></div></div><div class="txn-right"><div class="txn-amount ${t.amount > 0 ? 'credit' : 'debit'}">${t.amount > 0 ? '+' : ''}₹${Math.abs(t.amount).toLocaleString()}</div><div class="txn-time">${t.time}</div></div></div>`).join('');
+  }
+}
+
+function openModal() { document.getElementById('txnModal').classList.add('open'); }
+function closeModal() { document.getElementById('txnModal').classList.remove('open'); }
+function addTxnFromModal() { closeModal(); }
+
+document.getElementById('txnModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.getElementById('exportModal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); });
+
+function togglePanel(panelId, triggerId) {
+  const panel = document.getElementById(panelId);
+  const isOpen = panel.classList.contains('open');
+  document.querySelectorAll('.notif-panel, .avatar-dropdown').forEach(p => p.classList.remove('open'));
+  if (!isOpen) panel.classList.add('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.nav-btn') && !e.target.closest('.avatar')) {
+    document.querySelectorAll('.notif-panel, .avatar-dropdown').forEach(p => p.classList.remove('open'));
+  }
+});
+
+const sections = ['dashboard','transactions','budgets','analytics','goals','investments','bills','reports','settings'];
+function showSection(name) {
+  sections.forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    if (el) el.style.display = (s === name) ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.avatar-dropdown').forEach(p => p.classList.remove('open'));
+  if (name === 'analytics') initAnalyticsCharts();
+  if (name === 'investments') initInvestments();
+  if (name === 'goals') initGoals();
+  if (name === 'bills') initSubChart();
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  const ts = document.getElementById('themeToggleSwitch');
+  const tt = document.getElementById('themeSettingText');
+  if (ts) { isDark ? ts.classList.remove('on') : ts.classList.add('on'); }
+  if (tt) tt.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+}
+
+function switchChartTab(el, period) {
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// HEATMAP
+function buildHeatmap() {
+  const wrap = document.getElementById('heatmapWrap');
+  if (!wrap) return;
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const cols = 18;
+  const levels = () => {
+    const a = [];
+    for (let i = 0; i < cols; i++) {
+      const v = Math.random();
+      a.push(v < 0.3 ? '' : v < 0.55 ? 'lvl1' : v < 0.75 ? 'lvl2' : v < 0.9 ? 'lvl3' : 'lvl4');
+    }
+    return a;
+  };
+  const months = ['Jan','','','Feb','','','Mar','','','Apr','','','May','','','Jun','',''];
+  let html = `<div class="heatmap-months">${months.map(m => `<div class="heatmap-month">${m}</div>`).join('')}</div><div class="heatmap">`;
+  days.forEach(d => {
+    const lvls = levels();
+    html += `<div class="heatmap-row"><span class="heatmap-label">${d}</span>${lvls.map(l => `<div class="heatmap-cell ${l}"></div>`).join('')}</div>`;
+  });
+  html += '</div><div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:var(--text3)">Low <div style="display:flex;gap:3px"><div style="width:12px;height:12px;background:var(--bg4);border-radius:2px"></div><div style="width:12px;height:12px;border-radius:2px" class="heatmap-cell lvl1"></div><div style="width:12px;height:12px;border-radius:2px" class="heatmap-cell lvl2"></div><div style="width:12px;height:12px;border-radius:2px" class="heatmap-cell lvl3"></div><div style="width:12px;height:12px;border-radius:2px" class="heatmap-cell lvl4"></div></div> High</div>';
+  wrap.innerHTML = html;
+}
+
+// GOALS
+function initGoals() {
+  const goals = [
+    { name: 'Japan Trip ✈️', target: 150000, saved: 87000, deadline: 'Dec 2026', color: '#6c8fff', icon: '✈️' },
+    { name: 'New Laptop 💻', target: 80000, saved: 62400, deadline: 'Jul 2026', color: '#3ecf8e', icon: '💻' },
+    { name: 'Emergency Fund 🏦', target: 300000, saved: 180000, deadline: 'Dec 2027', color: '#a78bfa', icon: '🏦' },
+  ];
+  const grid = document.getElementById('goalsGrid');
+  if (!grid) return;
+  grid.innerHTML = goals.map(g => {
+    const pct = Math.round((g.saved / g.target) * 100);
+    const r = 44, circ = 2 * Math.PI * r;
+    const offset = circ * (1 - pct / 100);
+    return `<div class="card">
+      <div style="display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+        <svg width="110" height="110" class="circle-svg">
+          <circle class="circle-bg" cx="55" cy="55" r="${r}" stroke-width="8"/>
+          <circle class="circle-prog" cx="55" cy="55" r="${r}" stroke="${g.color}" stroke-width="8" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+          <text x="55" y="51" text-anchor="middle" font-size="18" font-weight="600" class="circle-text" style="transform:rotate(90deg);transform-origin:55px 55px;fill:var(--text)">${pct}%</text>
+          <text x="55" y="66" text-anchor="middle" font-size="10" class="circle-sub" style="transform:rotate(90deg);transform-origin:55px 55px;fill:var(--text3)">saved</text>
+        </svg>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px">${g.name}</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">₹${g.saved.toLocaleString()} / ₹${g.target.toLocaleString()}</div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2)"><span>Deadline</span><span style="color:var(--text)">${g.deadline}</span></div>
+        <div style="margin-top:10px"><div class="progress-bar"><div class="progress-fill" style="background:${g.color};width:${pct}%"></div></div></div>
+        <button class="btn btn-ghost" style="width:100%;margin-top:10px;font-size:11px">Add Funds</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// INVESTMENTS
+function initInvestments() {
+  const holdings = [
+    { name: 'Reliance Industries', ticker: 'RELIANCE', val: '₹48,200', chg: '+2.4%', up: true },
+    { name: 'HDFC Bank', ticker: 'HDFCBANK', val: '₹32,800', chg: '+0.8%', up: true },
+    { name: 'Infosys', ticker: 'INFY', val: '₹28,600', chg: '-1.2%', up: false },
+    { name: 'TCS', ticker: 'TCS', val: '₹22,400', chg: '+3.1%', up: true },
+  ];
+  const crypto = [
+    { name: 'Bitcoin', ticker: 'BTC', val: '₹18,400', chg: '+5.2%', up: true },
+    { name: 'Ethereum', ticker: 'ETH', val: '₹6,800', chg: '-2.1%', up: false },
+  ];
+  const hl = document.getElementById('holdingsList');
+  const cl = document.getElementById('cryptoList');
+  if (hl) hl.innerHTML = holdings.map(h => `<div class="invest-item"><div class="invest-icon" style="color:var(--accent);font-size:11px">${h.ticker.slice(0,4)}</div><div class="invest-meta"><div class="invest-name">${h.name}</div><div class="invest-ticker">${h.ticker} · NSE</div></div><div class="invest-right"><div class="invest-value">${h.val}</div><div class="${h.up ? 'invest-change-up' : 'invest-change-down'}">${h.chg}</div></div></div>`).join('');
+  if (cl) cl.innerHTML = crypto.map(h => `<div class="invest-item"><div class="invest-icon" style="color:var(--amber);font-size:11px">${h.ticker}</div><div class="invest-meta"><div class="invest-name">${h.name}</div><div class="invest-ticker">${h.ticker}/INR</div></div><div class="invest-right"><div class="invest-value">${h.val}</div><div class="${h.up ? 'invest-change-up' : 'invest-change-down'}">${h.chg}</div></div></div>`).join('');
+  if (!document.getElementById('allocChart')._chart) initAllocChart();
+}
+
+let chartsInited = false;
+function initCharts() {
+  if (chartsInited) return;
+  chartsInited = true;
+
+  const months = ['Dec','Jan','Feb','Mar','Apr','May'];
+  const income = [82000, 88000, 90000, 87000, 90500, 95000];
+  const expenses = [54000, 58000, 55000, 62000, 54600, 61240];
+
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+  const textColor = isDark ? '#8b91a8' : '#556080';
+
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label: 'Income', data: income, borderColor: '#3ecf8e', backgroundColor: 'rgba(62,207,142,0.06)', tension: 0.4, fill: true, pointRadius: 3, pointBackgroundColor: '#3ecf8e', borderDash: [] },
+        { label: 'Expenses', data: expenses, borderColor: '#6c8fff', backgroundColor: 'rgba(108,143,255,0.06)', tension: 0.4, fill: true, pointRadius: 3, pointBackgroundColor: '#6c8fff', borderDash: [4,3] },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+        y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Housing','Food','Entertainment','Transport','Health','Other'],
+      datasets: [{ data: [18000,12400,9200,8640,7000,6000], backgroundColor: ['#6c8fff','#3ecf8e','#a78bfa','#f5a623','#2dd4bf','#f66'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '70%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun (est)'],
+      datasets: [
+        { label: 'Income', data: [88000,90000,87000,90500,95000,95000], backgroundColor: 'rgba(62,207,142,0.7)', borderRadius: 4, borderSkipped: false },
+        { label: 'Expenses', data: [58000,55000,62000,54600,61240,64800], backgroundColor: 'rgba(108,143,255,0.7)', borderRadius: 4, borderSkipped: false },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+        y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' } }
+      }
+    }
+  });
+}
+
+function initAnalyticsCharts() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+  const textColor = isDark ? '#8b91a8' : '#556080';
+
+  if (!document.getElementById('forecastChart')._chart) {
+    const fc = document.getElementById('forecastChart');
+    new Chart(fc, {
+      type: 'line',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'],
+        datasets: [
+          { label: 'Actual', data: [58000,55000,62000,54600,61240,null,null,null], borderColor: '#6c8fff', tension: 0.4, pointRadius: 3, borderDash: [] },
+          { label: 'Forecast', data: [null,null,null,null,61240,64800,66200,63500], borderColor: '#a78bfa', tension: 0.4, pointRadius: 3, borderDash: [5,4] },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } },
+          y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' } }
+        }
+      }
+    });
+    fc._chart = true;
+  }
+  if (!document.getElementById('nwChart')._chart) {
+    const nc = document.getElementById('nwChart');
+    new Chart(nc, {
+      type: 'line',
+      data: {
+        labels: ['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'],
+        datasets: [{ label: 'Net Worth', data: [380000,395000,410000,430000,445000,460000,475000,490000,498000,505000,510000,512800], borderColor: '#3ecf8e', backgroundColor: 'rgba(62,207,142,0.06)', tension: 0.4, fill: true, pointRadius: 2 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+          y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' } }
+        }
+      }
+    });
+    nc._chart = true;
+  }
+}
+
+function initBudgetChart() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const textColor = isDark ? '#8b91a8' : '#556080';
+  const bc = document.getElementById('budgetChart');
+  if (!bc || bc._chart) return;
+  new Chart(bc, {
+    type: 'bar',
+    data: {
+      labels: ['Housing','Food','Entertain','Transport','Health','Shopping'],
+      datasets: [
+        { label: 'Budget', data: [20000,12000,8000,10000,10000,8000], backgroundColor: 'rgba(108,143,255,0.3)', borderRadius: 4, borderSkipped: false },
+        { label: 'Spent', data: [18000,12400,9200,8640,7000,6000], backgroundColor: ['rgba(62,207,142,0.7)','rgba(255,102,102,0.7)','rgba(255,102,102,0.7)','rgba(245,166,35,0.7)','rgba(62,207,142,0.7)','rgba(62,207,142,0.7)'], borderRadius: 4, borderSkipped: false },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+        y: { grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }, ticks: { color: textColor, font: { size: 10 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' } }
+      }
+    }
+  });
+  bc._chart = true;
+}
+
+function initAllocChart() {
+  const ac = document.getElementById('allocChart');
+  if (!ac || ac._chart) return;
+  new Chart(ac, {
+    type: 'doughnut',
+    data: {
+      labels: ['Equities','Mutual Funds','Crypto','Bonds'],
+      datasets: [{ data: [60,25,10,5], backgroundColor: ['#6c8fff','#3ecf8e','#f5a623','#a78bfa'], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+  });
+  ac._chart = true;
+}
+
+function initSubChart() {
+  const sc = document.getElementById('subChart');
+  if (!sc || sc._chart) return;
+  new Chart(sc, {
+    type: 'doughnut',
+    data: {
+      labels: ['Rent','Netflix','Mobile','Spotify','iCloud'],
+      datasets: [{ data: [18000,649,699,119,75], backgroundColor: ['#6c8fff','#e53935','#3ecf8e','#1db954','#a78bfa'], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { display: false } } }
+  });
+  sc._chart = true;
+}
+
+// INIT
+window.addEventListener('load', () => {
+  renderTxns('txnList', txnData);
+  renderTxns('fullTxnList', txnData);
+  buildHeatmap();
+  setTimeout(initCharts, 100);
+  setTimeout(initBudgetChart, 200);
+  setTimeout(initGoals, 50);
+  setTimeout(initInvestments, 50);
+});
+</script>
+</body>
+</html>
